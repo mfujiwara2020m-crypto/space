@@ -3,21 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>手描き太陽系 WebAR（広域リアル距離スケール）</title>
+  <title>手描き太陽系 WebAR（全惑星観察モード）</title>
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
   <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
   <style>
     body { margin: 0; overflow: hidden; font-family: sans-serif; }
-    #ui-overlay {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.7); color: #fff; padding: 10px 18px;
-      border-radius: 20px; font-size: 13px; text-align: center; z-index: 10;
-      pointer-events: none; white-space: nowrap;
+    #planet-nav {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+      width: 94%; max-width: 600px; z-index: 20;
     }
+    .nav-btn {
+      background: rgba(15, 23, 42, 0.8); color: #fff; border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 16px; padding: 6px 11px; font-size: 12px; cursor: pointer;
+    }
+    .nav-btn.active { background: #f59e0b; color: #000; font-weight: bold; border-color: #f59e0b; }
   </style>
 </head>
 <body>
-  <div id="ui-overlay">1 AU = 3m スケール（地球まで3m・海王星まで約90m先）</div>
+  <div id="planet-nav">
+    <button class="nav-btn active" onclick="focusPlanet(0, this)">全体・太陽</button>
+    <button class="nav-btn" onclick="focusPlanet(1.37, this)">水星</button>
+    <button class="nav-btn" onclick="focusPlanet(1.87, this)">金星</button>
+    <button class="nav-btn" onclick="focusPlanet(2.20, this)">地球</button>
+    <button class="nav-btn" onclick="focusPlanet(2.71, this)">火星</button>
+    <button class="nav-btn" onclick="focusPlanet(5.02, this)">木星</button>
+    <button class="nav-btn" onclick="focusPlanet(6.81, this)">土星</button>
+    <button class="nav-btn" onclick="focusPlanet(9.64, this)">天王星</button>
+    <button class="nav-btn" onclick="focusPlanet(12.06, this)">海王星</button>
+  </div>
 
   <a-scene
     vr-mode-ui="enabled: false"
@@ -35,84 +49,102 @@
       <img id="tex-neptune" src="neptune.jpg">
     </a-assets>
 
-    <a-camera position="0 1.6 0" look-controls-enabled="true"></a-camera>
-
-    <a-light type="ambient" color="#ffffff" intensity="1.0"></a-light>
-    <a-light type="point" position="-1.5 1.6 -2.5" intensity="1.5" color="#fff5d6"></a-light>
-
-    <!-- 太陽（基準点 X = -1.50m / 半径を0.05mにして水星との間隔を強調） -->
-    <a-sphere position="-1.50 1.6 -2.5" radius="0.05" color="#ffaa00"
-              material="emissive: #ff6600; emissiveIntensity: 0.9;">
-      <a-text value="太陽 (0 AU)" position="0 0.18 0" align="center" color="#ffcc00" scale="0.7 0.7 0.7"></a-text>
-    </a-sphere>
-
-    <!-- 1. 水星: 0.39 AU（太陽から +1.17m → X = -0.33） / 地軸 0.03° -->
-    <a-entity position="-0.33 1.6 -2.5" rotation="0 0 -0.03">
-      <a-sphere radius="0.038" src="#tex-mercury" color="#ffffff"
-                animation="property: rotation; to: 0 360 0; loop: true; dur: 20000; easing: linear">
-      </a-sphere>
-      <a-text value="水星\n(0.39 AU)" position="0 0.16 0" align="center" color="#ffffff" scale="0.6 0.6 0.6"></a-text>
+    <!-- カメラ（ボタン操作でX座標を移動可能） -->
+    <a-entity id="camera-rig" position="0 0 0">
+      <a-camera position="0 1.6 0" far="1000" look-controls-enabled="true"></a-camera>
     </a-entity>
 
-    <!-- 2. 金星: 0.72 AU（太陽から +2.16m → X = 0.66） / 地軸 177.36° -->
-    <a-entity position="0.66 1.6 -2.5" rotation="0 0 -177.36">
+    <a-light type="ambient" color="#ffffff" intensity="1.05"></a-light>
+    <a-light type="point" position="-1.5 1.6 -2.5" intensity="1.4" color="#fff5d6"></a-light>
+
+    <!-- 太陽 (基準 X = -1.50m) -->
+    <a-sphere position="-1.50 1.6 -2.5" radius="0.18" color="#ffaa00"
+              material="emissive: #ff6600; emissiveIntensity: 0.9;">
+      <a-text value="太陽" position="0 0.28 0" align="center" color="#ffcc00" scale="0.7 0.7 0.7"></a-text>
+    </a-sphere>
+
+    <!-- 1. 水星: 0.39 AU → 太陽から 1.37m (X = -0.13) -->
+    <a-entity position="-0.13 1.6 -2.5" rotation="0 0 -0.03">
+      <a-sphere radius="0.045" src="#tex-mercury" color="#ffffff"
+                animation="property: rotation; to: 0 360 0; loop: true; dur: 20000; easing: linear">
+      </a-sphere>
+      <a-text value="水星 (0.39 AU)" position="0 0.16 0" align="center" color="#ffffff" scale="0.55 0.55 0.55"></a-text>
+    </a-entity>
+
+    <!-- 2. 金星: 0.72 AU → 太陽から 1.87m (X = 0.37) -->
+    <a-entity position="0.37 1.6 -2.5" rotation="0 0 -177.36">
       <a-sphere radius="0.095" src="#tex-venus" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 25000; easing: linear">
       </a-sphere>
-      <a-text value="金星\n(0.72 AU)" position="0 -0.25 0" rotation="0 0 177.36" align="center" color="#ffffff" scale="0.7 0.7 0.7"></a-text>
+      <a-text value="金星 (0.72 AU)" position="0 -0.24 0" rotation="0 0 177.36" align="center" color="#ffffff" scale="0.6 0.6 0.6"></a-text>
     </a-entity>
 
-    <!-- 3. 地球: 1.00 AU（太陽から +3.00m → X = 1.50） / 地軸 23.44° -->
-    <a-entity position="1.50 1.6 -2.5" rotation="0 0 -23.44">
+    <!-- 3. 地球: 1.00 AU → 太陽から 2.20m (X = 0.70) -->
+    <a-entity position="0.70 1.6 -2.5" rotation="0 0 -23.44">
       <a-sphere radius="0.10" src="#tex-earth" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 10000; easing: linear">
       </a-sphere>
-      <a-text value="地球\n(1.00 AU)" position="0 0.25 0" rotation="0 0 23.44" align="center" color="#ffffff" scale="0.8 0.8 0.8"></a-text>
+      <a-text value="地球 (1.00 AU)" position="0 0.24 0" rotation="0 0 23.44" align="center" color="#ffffff" scale="0.65 0.65 0.65"></a-text>
     </a-entity>
 
-    <!-- 4. 火星: 1.52 AU（太陽から +4.56m → X = 3.06） / 地軸 25.19° -->
-    <a-entity position="3.06 1.6 -2.5" rotation="0 0 -25.19">
-      <a-sphere radius="0.053" src="#tex-mars" color="#ffffff"
+    <!-- 4. 火星: 1.52 AU → 太陽から 2.71m (X = 1.21) -->
+    <a-entity position="1.21 1.6 -2.5" rotation="0 0 -25.19">
+      <a-sphere radius="0.06" src="#tex-mars" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 10500; easing: linear">
       </a-sphere>
-      <a-text value="火星\n(1.52 AU)" position="0 0.22 0" rotation="0 0 25.19" align="center" color="#ffffff" scale="0.9 0.9 0.9"></a-text>
+      <a-text value="火星 (1.52 AU)" position="0 0.20 0" rotation="0 0 25.19" align="center" color="#ffffff" scale="0.65 0.65 0.65"></a-text>
     </a-entity>
 
-    <!-- 5. 木星: 5.20 AU（太陽から +15.60m → X = 14.10） / 地軸 3.13° -->
-    <a-entity position="14.10 1.6 -2.5" rotation="0 0 -3.13">
-      <a-sphere radius="1.10" src="#tex-jupiter" color="#ffffff"
+    <!-- 5. 木星: 5.20 AU → 太陽から 5.02m (X = 3.52) -->
+    <a-entity position="3.52 1.6 -2.5" rotation="0 0 -3.13">
+      <a-sphere radius="0.55" src="#tex-jupiter" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear">
       </a-sphere>
-      <a-text value="木星\n(5.20 AU)" position="0 1.60 0" rotation="0 0 3.13" align="center" color="#ffffff" scale="2.8 2.8 2.8"></a-text>
+      <a-text value="木星 (5.20 AU)" position="0 0.80 0" rotation="0 0 3.13" align="center" color="#ffffff" scale="1.2 1.2 1.2"></a-text>
     </a-entity>
 
-    <!-- 6. 土星: 9.58 AU（太陽から +28.74m → X = 27.24） / 地軸 26.73° -->
-    <a-entity position="27.24 1.6 -2.5" rotation="0 0 -26.73">
-      <a-sphere radius="0.95" src="#tex-saturn" color="#ffffff"
+    <!-- 6. 土星: 9.58 AU → 太陽から 6.81m (X = 5.31) -->
+    <a-entity position="5.31 1.6 -2.5" rotation="0 0 -26.73">
+      <a-sphere radius="0.46" src="#tex-saturn" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 6500; easing: linear">
       </a-sphere>
-      <a-ring radius-inner="1.20" radius-outer="2.15" rotation="-90 0 0"
+      <a-ring radius-inner="0.58" radius-outer="1.05" rotation="-90 0 0"
               material="color: #a8c8e8; opacity: 0.75; side: double;">
       </a-ring>
-      <a-text value="土星\n(9.58 AU)" position="0 1.50 0" rotation="0 0 26.73" align="center" color="#ffffff" scale="4.2 4.2 4.2"></a-text>
+      <a-text value="土星 (9.58 AU)" position="0 0.75 0" rotation="0 0 26.73" align="center" color="#ffffff" scale="1.4 1.4 1.4"></a-text>
     </a-entity>
 
-    <!-- 7. 天王星: 19.20 AU（太陽から +57.60m → X = 56.10） / 地軸 97.77° -->
-    <a-entity position="56.10 1.6 -2.5" rotation="0 0 -97.77">
-      <a-sphere radius="1.10" src="#tex-uranus" color="#ffffff"
+    <!-- 7. 天王星: 19.20 AU → 太陽から 9.64m (X = 8.14) -->
+    <a-entity position="8.14 1.6 -2.5" rotation="0 0 -97.77">
+      <a-sphere radius="0.32" src="#tex-uranus" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 8500; easing: linear">
       </a-sphere>
-      <a-text value="天王星\n(19.20 AU)" position="-2.0 0 0" rotation="0 0 97.77" align="center" color="#ffffff" scale="7.5 7.5 7.5"></a-text>
+      <a-text value="天王星 (19.20 AU)" position="-0.60 0 0" rotation="0 0 97.77" align="center" color="#ffffff" scale="1.6 1.6 1.6"></a-text>
     </a-entity>
 
-    <!-- 8. 海王星: 30.05 AU（太陽から +90.15m → X = 88.65） / 地軸 28.32° -->
-    <a-entity position="88.65 1.6 -2.5" rotation="0 0 -28.32">
-      <a-sphere radius="1.40" src="#tex-neptune" color="#ffffff"
+    <!-- 8. 海王星: 30.05 AU → 太陽から 12.06m (X = 10.56) -->
+    <a-entity position="10.56 1.6 -2.5" rotation="0 0 -28.32">
+      <a-sphere radius="0.32" src="#tex-neptune" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 8000; easing: linear">
       </a-sphere>
-      <a-text value="海王星\n(30.05 AU)" position="0 2.50 0" rotation="0 0 28.32" align="center" color="#ffffff" scale="11.0 11.0 11.0"></a-text>
+      <a-text value="海王星 (30.05 AU)" position="0 0.60 0" rotation="0 0 28.32" align="center" color="#ffffff" scale="1.8 1.8 1.8"></a-text>
     </a-entity>
 
   </a-scene>
+
+  <script>
+    function focusPlanet(distFromSun, btn) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const rig = document.getElementById('camera-rig');
+      const targetX = distFromSun === 0 ? 0 : (-1.50 + distFromSun);
+      rig.setAttribute('animation', {
+        property: 'position',
+        to: `${targetX} 0 0`,
+        dur: 800,
+        easing: 'easeInOutQuad'
+      });
+    }
+  </script>
 </body>
 </html>
