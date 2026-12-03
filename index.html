@@ -1,121 +1,117 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>手描き太陽系 WebAR</title>
-  <!-- A-Frame と AR.js の読み込み -->
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
   <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
   <style>
     body { margin: 0; overflow: hidden; font-family: sans-serif; }
     #ui-overlay {
       position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.65); color: #fff; padding: 10px 18px;
+      background: rgba(0, 0, 0, 0.7); color: #fff; padding: 10px 18px;
       border-radius: 20px; font-size: 13px; text-align: center; z-index: 10;
       pointer-events: none; white-space: nowrap;
     }
   </style>
 </head>
 <body>
-  <div id="ui-overlay">スマホをゆっくり動かして周りの惑星を探してください</div>
+  <div id="ui-overlay">スマホを左右に動かして太陽の右側の惑星を探してください</div>
 
   <a-scene
     vr-mode-ui="enabled: false"
     renderer="logarithmicDepthBuffer: true; antialias: true;"
     arjs="sourceType: webcam; videoTexture: true; debugUIEnabled: false;">
 
-    <!-- テクスチャ画像のプリロード -->
+    <!-- テクスチャ画像の読み込み（index.htmlと同じ場所にある場合） -->
     <a-assets>
-      <img id="tex-mercury" src="textures/mercury.jpg">
-      <img id="tex-venus"   src="textures/venus.jpg">
-      <img id="tex-earth"   src="textures/earth.jpg">
-      <img id="tex-mars"    src="textures/mars.jpg">
-      <img id="tex-jupiter" src="textures/jupiter.jpg">
-      <img id="tex-saturn"  src="textures/saturn.jpg">
-      <img id="tex-uranus"  src="textures/uranus.jpg">
-      <img id="tex-neptune" src="textures/neptune.jpg">
+      <img id="tex-mercury" src="mercury.jpg">
+      <img id="tex-venus"   src="venus.jpg">
+      <img id="tex-earth"   src="earth.jpg">
+      <img id="tex-mars"    src="mars.jpg">
+      <img id="tex-jupiter" src="jupiter.jpg">
+      <img id="tex-saturn"  src="saturn.jpg">
+      <img id="tex-uranus"  src="uranus.jpg">
+      <img id="tex-neptune" src="neptune.jpg">
     </a-assets>
 
-    <!-- カメラ設定（ユーザーの目の高さ 1.6m を基準） -->
     <a-camera position="0 1.6 0" look-controls-enabled="true"></a-camera>
 
-    <!-- 環境光と太陽光 -->
-    <a-light type="ambient" color="#ffffff" intensity="0.85"></a-light>
-    <a-light type="point" position="0 1.6 -0.8" intensity="1.2" color="#fff5d6"></a-light>
+    <a-light type="ambient" color="#ffffff" intensity="1.0"></a-light>
+    <a-light type="point" position="-1.2 1.6 -2.5" intensity="1.2" color="#fff5d6"></a-light>
 
-    <!-- 太陽（基準点：正面 0.8m 先） -->
-    <a-sphere position="0 1.6 -0.8" radius="0.35" color="#ffaa00"
+    <!-- 太陽（左斜め前に配置） -->
+    <a-sphere position="-1.2 1.6 -2.5" radius="0.35" color="#ffaa00"
               material="emissive: #ff6600; emissiveIntensity: 0.8;">
       <a-text value="太陽" position="0 0.45 0" align="center" color="#ffcc00" scale="0.8 0.8 0.8"></a-text>
     </a-sphere>
 
     <!-- 1. 水星: 半径比 0.38 / 地軸 0.03° -->
-    <a-entity position="0 1.6 -1.5" rotation="0 0 -0.03">
-      <a-sphere radius="0.038" src="#tex-mercury"
+    <a-entity position="-0.6 1.6 -2.5" rotation="0 0 -0.03">
+      <a-sphere radius="0.045" src="#tex-mercury" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 20000; easing: linear">
       </a-sphere>
-      <a-text value="水星" position="0 0.12 0" align="center" color="#ffffff" scale="0.5 0.5 0.5"></a-text>
+      <a-text value="水星" position="0 0.14 0" align="center" color="#ffffff" scale="0.6 0.6 0.6"></a-text>
     </a-entity>
 
     <!-- 2. 金星: 半径比 0.95 / 地軸 177.36°（逆回転） -->
-    <a-entity position="0 1.6 -2.2" rotation="0 0 -177.36">
-      <a-sphere radius="0.095" src="#tex-venus"
+    <a-entity position="-0.2 1.6 -2.5" rotation="0 0 -177.36">
+      <a-sphere radius="0.095" src="#tex-venus" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 25000; easing: linear">
       </a-sphere>
       <a-text value="金星" position="0 -0.22 0" rotation="0 0 177.36" align="center" color="#ffffff" scale="0.6 0.6 0.6"></a-text>
     </a-entity>
 
     <!-- 3. 地球: 基準半径 0.10m / 地軸 23.44° -->
-    <a-entity position="0 1.6 -3.0" rotation="0 0 -23.44">
-      <a-sphere radius="0.10" src="#tex-earth"
+    <a-entity position="0.25 1.6 -2.5" rotation="0 0 -23.44">
+      <a-sphere radius="0.10" src="#tex-earth" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 10000; easing: linear">
       </a-sphere>
       <a-text value="地球" position="0 0.22 0" rotation="0 0 23.44" align="center" color="#ffffff" scale="0.6 0.6 0.6"></a-text>
     </a-entity>
 
     <!-- 4. 火星: 半径比 0.53 / 地軸 25.19° -->
-    <a-entity position="0 1.6 -3.8" rotation="0 0 -25.19">
-      <a-sphere radius="0.053" src="#tex-mars"
+    <a-entity position="0.65 1.6 -2.5" rotation="0 0 -25.19">
+      <a-sphere radius="0.055" src="#tex-mars" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 10500; easing: linear">
       </a-sphere>
       <a-text value="火星" position="0 0.16 0" rotation="0 0 25.19" align="center" color="#ffffff" scale="0.6 0.6 0.6"></a-text>
     </a-entity>
 
-    <!-- 5. 木星: 半径比 11.21（視認性のため約6.5倍に調整） / 地軸 3.13° -->
-    <a-entity position="0 1.6 -5.5" rotation="0 0 -3.13">
-      <a-sphere radius="0.65" src="#tex-jupiter"
+    <!-- 5. 木星: 半径比 11.21（視認性調整） / 地軸 3.13° -->
+    <a-entity position="1.4 1.6 -2.8" rotation="0 0 -3.13">
+      <a-sphere radius="0.42" src="#tex-jupiter" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear">
       </a-sphere>
-      <a-text value="木星" position="0 0.85 0" rotation="0 0 3.13" align="center" color="#ffffff" scale="1.2 1.2 1.2"></a-text>
+      <a-text value="木星" position="0 0.58 0" rotation="0 0 3.13" align="center" color="#ffffff" scale="1.0 1.0 1.0"></a-text>
     </a-entity>
 
-    <!-- 6. 土星: 半径比 9.45（約5.5倍に調整） / 地軸 26.73° + 環 -->
-    <a-entity position="0 1.6 -7.8" rotation="0 0 -26.73">
-      <a-sphere radius="0.55" src="#tex-saturn"
+    <!-- 6. 土星: 半径比 9.45（視認性調整） / 地軸 26.73° + 環 -->
+    <a-entity position="2.5 1.6 -3.0" rotation="0 0 -26.73">
+      <a-sphere radius="0.35" src="#tex-saturn" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 6500; easing: linear">
       </a-sphere>
-      <!-- 土星の環（1枚目の水色リングを再現） -->
-      <a-ring radius-inner="0.70" radius-outer="1.25" rotation="-90 0 0"
+      <a-ring radius-inner="0.45" radius-outer="0.80" rotation="-90 0 0"
               material="color: #a8c8e8; opacity: 0.75; side: double;">
       </a-ring>
-      <a-text value="土星" position="0 0.80 0" rotation="0 0 26.73" align="center" color="#ffffff" scale="1.3 1.3 1.3"></a-text>
+      <a-text value="土星" position="0 0.55 0" rotation="0 0 26.73" align="center" color="#ffffff" scale="1.0 1.0 1.0"></a-text>
     </a-entity>
 
     <!-- 7. 天王星: 半径比 4.01 / 地軸 97.77°（横倒し回転） -->
-    <a-entity position="0 1.6 -10.2" rotation="0 0 -97.77">
-      <a-sphere radius="0.32" src="#tex-uranus"
+    <a-entity position="3.5 1.6 -3.2" rotation="0 0 -97.77">
+      <a-sphere radius="0.22" src="#tex-uranus" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 8500; easing: linear">
       </a-sphere>
-      <a-text value="天王星" position="-0.55 0 0" rotation="0 0 97.77" align="center" color="#ffffff" scale="1.2 1.2 1.2"></a-text>
+      <a-text value="天王星" position="-0.40 0 0" rotation="0 0 97.77" align="center" color="#ffffff" scale="0.9 0.9 0.9"></a-text>
     </a-entity>
 
     <!-- 8. 海王星: 半径比 3.88 / 地軸 28.32° -->
-    <a-entity position="0 1.6 -12.5" rotation="0 0 -28.32">
-      <a-sphere radius="0.31" src="#tex-neptune"
+    <a-entity position="4.3 1.6 -3.4" rotation="0 0 -28.32">
+      <a-sphere radius="0.21" src="#tex-neptune" color="#ffffff"
                 animation="property: rotation; to: 0 360 0; loop: true; dur: 8000; easing: linear">
       </a-sphere>
-      <a-text value="海王星" position="0 0.55 0" rotation="0 0 28.32" align="center" color="#ffffff" scale="1.2 1.2 1.2"></a-text>
+      <a-text value="海王星" position="0 0.38 0" rotation="0 0 28.32" align="center" color="#ffffff" scale="0.9 0.9 0.9"></a-text>
     </a-entity>
 
   </a-scene>
